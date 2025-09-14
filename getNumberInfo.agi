@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+import sys
+import requests
+from lxml import html
+
+headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+                  'AppleWebKit/537.36 (KHTML, like Gecko) '
+                  'Chrome/124.0.0.0 Safari/537.36',
+    'Accept-Language': 'en-US,en;q=0.9',
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+    'Connection': 'keep-alive',
+    'Referer': 'https://www.google.com/',
+}
+
+
+def agi_command(command):
+    sys.stdout.write(command + '\n')
+    sys.stdout.flush()
+    response = sys.stdin.readline().strip()
+    return response
+
+
+def parse_agi_arguments():
+    """Lê argumentos passados na linha AGI (ex: nPhone=707206707)"""
+    args = {}
+    for arg in sys.argv[1:]:  # Ignora o nome do script
+        if '=' in arg:
+            key, value = arg.split('=', 1)
+            args[key] = value
+    return args
+
+
+def searchPhone_lxml(phone):
+    url = f'https://707.pt/?s={phone}'
+    try:
+        response = requests.get(url, headers=headers, timeout=5)
+    except:
+        return "Not_Found", ""
+
+    if response.status_code != 200:
+        return "Not_Found", ""
+
+    tree = html.fromstring(response.content)
+    links = tree.xpath('//a[@rel="bookmark"]')
+
+    if links:
+        link_url = links[0].get('href')
+        link_text = links[0].text_content().strip()
+        return link_text, link_url
+    else:
+        return "Not_Found", ""
+
+
+def getFreePhone(url):
+    try:
+        response = requests.get(url, headers=headers, timeout=5)
+    except:
+        return "Not_Found"
+
+    if response.status_code != 200:
+        return "Not_Found"
+
+    tree = html.fromstring(response.content)
+    link = tree.xpath(
+        '//span[contains(@class,"info_707_number info_707_number_green")]')
+
+    if link:
+        freeNumber = link[0].text_content().strip()
+        return freeNumber
+    else:
+        return "Not_Found"
+
+
+def main():
+    agi_args = parse_agi_arguments()
+    phone = agi_args.get('nPhone', '')
+
+    if not phone:
+        agi_command('SET VARIABLE company "NoPhoneGiven"')
+        sys.exit(0)
+
+    company, freeNumberUrl = searchPhone_lxml(phone)
+
+    if len(phone) == 5:
+            phone1 = phone[0:2]
+            phone2 = phone[2:5]
+            phone3 = ""
+    else:
+        phone1 = phone[0:3]
+        phone2 = phone[3:6]
+        phone3 = phone[6:9]
+
+    if company == "Not_Found":
+        company_safe = f"A empresa com o número {phone1,phone2,phone3} não foi encontrada."
+        agi_command(f'SET VARIABLE company "{company_safe}"')
+    else:
+        freeNumber = getFreePhone(freeNumberUrl)
+        freeNumber = freeNumber.replace(" ", "")
+        if len(freeNumber) == 5:
+            free1 = freeNumber[0:2]
+            free2 = freeNumber[2:5]
+            free3 = ""
+        else:
+            free1 = freeNumber[0:3]
+            free2 = freeNumber[3:6]
+            free3 = freeNumber[6:9]
+
+        if freeNumber == "Not Found":
+            company_safe = f"O número {phone1,phone2,phone3} pertence à empresa {company}. Não foi encontrado número grátis."
+        else:
+            company_safe = f"O número {phone1,phone2,phone3} pertence à empresa {company}. Poupe e ligue para o número grátis {free1,free2,free3}."
+
+        agi_command(f'SET VARIABLE company "{company_safe}"')
+
+    sys.exit(0)
+
+
+if __name__ == '__main__':
+    main()

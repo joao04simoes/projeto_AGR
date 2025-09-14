@@ -1,0 +1,126 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;\f1\fswiss\fcharset0 Helvetica-Bold;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;\red154\green154\blue154;\red63\green105\blue30;
+\red205\green205\blue205;\red102\green177\blue50;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;\csgray\c66775;\cssrgb\c30831\c47797\c15540;
+\csgray\c84070;\cssrgb\c46532\c73327\c25364;\csgray\c0;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww34360\viewh19280\viewkind0
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f0\fs28 \cf2 Instituto Superior T\'e9cnico - LEEC\
+Arquitetura e Gest\'e3o de Redes 2024/2025\
+maio/2025\
+\
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f1\b\fs36 \cf2 Projeto de VoIP
+\f0\b0\fs28 \
+\
+
+\f1\b Grupo:
+\f0\b0  	Pedro Gomes - 100050\
+		Jo\'e3o Sim\'f5es - 106070\
+		Diogo Palma - 106215\
+		\
+------------------------------------------------------------------------------------------\
+		
+\f1\b INSTRU\'c7\'d5ES DE INSTALA\'c7\'c3O DO PROJETO
+\f0\b0 \
+------------------------------------------------------------------------------------------\
+\
+
+\f1\b Pr\'e9-requisitos:
+\f0\b0 \
+---------------------\
+- Asterisk j\'e1 instalado e funcional.\
+- Softphones (ex: Linphone) instalados nos dispositivos dos utilizadores.\
+- Python 3 instalado.\
+- pip3 dispon\'edvel.\
+\
+\
+
+\f1\b 1. Extra\'e7\'e3o do projeto:
+\f0\b0 \
+--------------------------------\
+- Extraia o ficheiro .zip fornecido para uma pasta local.\
+\cf3 A pasta cont\'e9m os ficheiros \'93extensions.conf\'94, \'93sip.conf\'94, \'93googletts.agi\'94, \'93getNumberInfo.agi\'94 e \'93README.txt\'94.\cf2 \
+\
+\
+
+\f1\b 2. Copiar os ficheiros de configura\'e7\'e3o:
+\f0\b0 \
+-------------------------------------------------------\
+- Substituir os ficheiros originais do Asterisk pelos fornecidos:\
+\
+\cf4 \cb5 sudo cp sip.conf /etc/asterisk/sip.conf  \
+sudo cp extensions.conf /etc/asterisk/extensions.conf\cf2 \cb1 \
+\
+\
+
+\f1\b 3. Copiar os scripts AGI:
+\f0\b0 \
+----------------------------\
+Colocar os scripts \'93googletts.agi\'94 e \'93getNumberInfo.agi\'94 na pasta correta:\
+\
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+\cf4 \cb5 sudo cp googletts.agi /usr/share/asterisk/agi-bin/\
+sudo chmod +x /usr/share/asterisk/agi-bin/googletts.agi\cf2 \cb1 \
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+\cf4 \cb5 sudo cp getNumberInfo.agi /usr/share/asterisk/agi-bin/\
+sudo chmod +x /usr/share/asterisk/agi-bin/getNumberInfo.agi\cf2 \cb1 \
+\
+\
+
+\f1\b 4. Instalar bibliotecas Python necess\'e1rias:
+\f0\b0 \
+------------------------------------------------------------\
+Estas bibliotecas s\'e3o necess\'e1rias para o funcionamento dos scripts AGI.\
+\cf3 Importante: O comando instala as bibliotecas diretamente para o utilizador \'91asterisk\'92.\cf2 \
+\
+\cf4 \cb5 sudo -H -u asterisk pip3 install --user requests lxml gtts\cf2 \cb1 \
+\
+\
+
+\f1\b 5. Verificar permiss\'f5es:
+\f0\b0 \
+----------------------------------\
+Certifique-se de que o utilizador \'91asterisk\'92 tem permiss\'f5es de leitura sobre os ficheiros de execu\'e7\'e3o sobre os scripts.\
+\
+\
+
+\f1\b 6. Recarregar Asterisk:
+\f0\b0 \
+--------------------------------\
+Ap\'f3s instalar e copiar os ficheiros, reinicie ou recarregue a configura\'e7\'e3o do Asterisk:\
+\
+\cf4 \cb5 sudo asterisk -vvvvr\
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+\cf2 \cb1 \
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+\cf6 \cb7 dialplan reload\
+sip reload\cf2 \cb1 \
+\
+\
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f1\b \cf2 7. Testar o sistema:
+\f0\b0 \
+---------------------------\
+- Com os softphones registados, efetue uma chamada para a extens\'e3o 100050.  \
+- O IVR deve iniciar automaticamente e apresentar o menu principal com as op\'e7\'f5es de intera\'e7\'e3o.\
+\
+\
+------------------------------------------------------------------------------------------\
+
+\f1\b Notas finais:
+\f0\b0 \
+------------------\
+- Os ficheiros de som utilizados foram gerados dinamicamente via Google TTS.\
+- O projeto suporta chamadas e respostas interativas via teclado DTMF.\
+- Toda a l\'f3gica do IVR foi implementada diretamente no \'93extensions.conf\'94 e com scripts AGI adicionais para funcionalidades avan\'e7adas.\
+\
+------------------------------------------------------------------------------------------\
+							
+\f1\b FIM
+\f0\b0 \
+------------------------------------------------------------------------------------------}
